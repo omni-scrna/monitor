@@ -116,6 +116,7 @@ cmts_df <- data.frame()
 for(i in 1:length(repos)) {
   branches <- gh("/repos/:owner/:repo/branches", owner = ORG, 
                  repo = basename(repos[i]), .token = .token)
+  if(length(branches)==0) next
   for(j in 1:length(branches)) {
     ctr <- gh("/repos/:owner/:repo/commits?sha=:sha",
               owner = ORG, repo = basename(repos[i]), per_page = NUM_LATEST,
