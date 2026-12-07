@@ -168,9 +168,14 @@ cmts_df %>%
 
 df_list <- list()
 for(i in 1:length(repos)) {
-  ctr <- gh("GET /repos/{owner}/{repo}/commits",
-            owner = ORG, repo = basename(repos[i]),
-            sha = "main", .token = .token, per_page = 1)[[1]]
+  ctr <- tryCatch( gh("GET /repos/{owner}/{repo}/commits",
+                      owner = ORG, repo = basename(repos[i]),
+                      sha = "main", .token = .token, per_page = 1)[[1]],
+                  error = function(e) {  
+                    message("Skipping ", repos[i], ": ", conditionMessage(e))
+                    NULL
+                  })
+if (is.null(ctr)) next
   hsh <- ctr$sha
   login <- ctr$committer$login
   df_list[[i]] <- data.frame(author = ifelse(is.null(login), "", login),
